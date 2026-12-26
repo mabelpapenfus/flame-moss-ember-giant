@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "House Lights",
+      "hasCanvas": false,
+      "bodyTextLen": 161,
+      "bodyTextHash": "624fc9a85ab7f69b3f6a0d9aabb954985ecbfe05b30883fd3986b8a87dfa6f74",
+      "bodyTextPrefix": "HOUSE LIGHTS Sign in Google, X, or an email and password. Contin",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "House Lights",
+      "hasCanvas": false,
+      "bodyTextLen": 161,
+      "bodyTextHash": "624fc9a85ab7f69b3f6a0d9aabb954985ecbfe05b30883fd3986b8a87dfa6f74",
+      "bodyTextPrefix": "HOUSE LIGHTS Sign in Google, X, or an email and password. Contin",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

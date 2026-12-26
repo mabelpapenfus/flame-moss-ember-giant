@@ -1,0 +1,1 @@
+import{t as e}from"./react-D-Fs45tc.js";import{c as t,o as n}from"./index-ObrOufUT.js";e();var r=t(),i=`/login`;function a({to:e=i}){return(0,r.jsx)(n,{to:e})}export{a as t};
