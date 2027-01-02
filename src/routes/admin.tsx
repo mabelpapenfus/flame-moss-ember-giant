@@ -8,6 +8,7 @@ import {
   setUserRole,
   type ManagedUser,
 } from "@/lib/account.functions";
+import { ImageZoom } from "@/components/house/image-zoom";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
@@ -28,6 +29,7 @@ function AdminDesk({ userId }: { userId: string }) {
   const [error, setError] = useState("");
   const [resetFor, setResetFor] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<{ src: string; name: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function refresh() {
@@ -53,7 +55,7 @@ function AdminDesk({ userId }: { userId: string }) {
       <main className="mx-auto max-w-lg px-4 py-10">
         <p className="text-muted">This desk is for admins.</p>
         <Link to="/" className="mt-4 inline-flex min-h-11 items-center text-pink">
-          Back to the shelves
+          {"< "}Back to the shelves
         </Link>
       </main>
     );
@@ -62,7 +64,7 @@ function AdminDesk({ userId }: { userId: string }) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8">
       <Link to="/" className="text-sm font-semibold text-pink">
-        Back to the shelves
+        {"< "}Back to the shelves
       </Link>
       <h1 className="mt-3 font-display text-4xl font-bold">Users</h1>
       <p className="mt-1 text-sm text-muted">Roles, password resets, and who stays in the house.</p>
@@ -72,7 +74,14 @@ function AdminDesk({ userId }: { userId: string }) {
           <li key={person.id} className="rounded-xl border border-line bg-surface p-4">
             <div className="flex items-center gap-3">
               {person.image ? (
-                <img src={person.image} alt="" className="size-11 rounded-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setPhoto({ src: person.image as string, name: person.name })}
+                  aria-label={`View photo of ${person.name}`}
+                  className="size-11 overflow-hidden rounded-full"
+                >
+                  <img src={person.image} alt="" className="size-11 rounded-full object-cover" />
+                </button>
               ) : (
                 <span className="grid size-11 place-items-center rounded-full bg-surface-2 font-display font-bold text-pink">
                   {person.name.trim().charAt(0).toUpperCase() || "?"}
@@ -153,6 +162,7 @@ function AdminDesk({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
+      {photo ? <ImageZoom src={photo.src} alt={`${photo.name} photo`} onClose={() => setPhoto(null)} /> : null}
     </main>
   );
 }

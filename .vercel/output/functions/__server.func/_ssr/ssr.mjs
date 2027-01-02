@@ -546,7 +546,7 @@ function getSerializedResponseState() {
 * the dev styles URL for route-scoped CSS collection.
 */
 async function getStartManifest(matchedRoutes) {
-	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-DUF1Ldog.mjs");
+	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-pL-rnIcZ.mjs");
 	const startManifest = tsrStartManifest();
 	let routes = startManifest.routes;
 	routes[rootRouteId];
@@ -568,11 +568,11 @@ async function getStartManifest(matchedRoutes) {
 var manifest = {
 	"0570ab8aa2f0d2a49b529be721b6031c5e427693355f7cb511a684c29fb5f0a2": {
 		functionName: "removeUser_createServerFn_handler",
-		importer: () => import("./account.functions-BOj2oPQG.mjs")
+		importer: () => import("./account.functions-C27XiQi2.mjs")
 	},
 	"15e97825caf7047eba9ae0f203eac979b10be57bf56a9d13f9f2c74dff279a32": {
 		functionName: "saveShelf_createServerFn_handler",
-		importer: () => import("./house.functions-B7TPmTxD.mjs")
+		importer: () => import("./house.functions-9xRmM7lq.mjs")
 	},
 	"2762fed2a9dd9b15f0bd7aa0b1bcd6537c492e3c82add540880dc7b3b36ca08d": {
 		functionName: "lookupImdb_createServerFn_handler",
@@ -580,31 +580,43 @@ var manifest = {
 	},
 	"42d3d3d7c5da8c3606b6f6bb01d5a2468982684501464f1133a9e48c3c43c27c": {
 		functionName: "getAccount_createServerFn_handler",
-		importer: () => import("./account.functions-BOj2oPQG.mjs")
+		importer: () => import("./account.functions-C27XiQi2.mjs")
 	},
 	"6445f54e728b083440066c3aae5f31ad4dcd8dbe731328dfb18c1c4ee49f6a38": {
 		functionName: "bootstrapHouse_createServerFn_handler",
-		importer: () => import("./account.functions-BOj2oPQG.mjs")
+		importer: () => import("./account.functions-C27XiQi2.mjs")
 	},
 	"99a3c7d52991cc98122f26ecdfd169915273167a6152c6e1800b1dffd69ba477": {
 		functionName: "loadShelf_createServerFn_handler",
-		importer: () => import("./house.functions-B7TPmTxD.mjs")
+		importer: () => import("./house.functions-9xRmM7lq.mjs")
+	},
+	"a854ae8348c5d9e52ce0cefcf8c188c9966a4dc12487396ed06f93d32a226815": {
+		functionName: "findTrailer_createServerFn_handler",
+		importer: () => import("./trailer.functions-BqKu6l_d.mjs")
 	},
 	"a9e242182965ce0583ad57dc7a70dddf962e1dc3ddf0acbc09177fd36fdc6a2d": {
 		functionName: "checkSources_createServerFn_handler",
-		importer: () => import("./source-health.functions-rA7_F7Qc.mjs")
+		importer: () => import("./source-health.functions-C64rl9H0.mjs")
+	},
+	"ac5245c9c8466557c258bafd0fbe3bf22434e65c2588433fde5ea6ccc80bc6a2": {
+		functionName: "saveNotice_createServerFn_handler",
+		importer: () => import("./notice.functions-Bpo0Lia8.mjs")
 	},
 	"accd9bc99f7a001c0541701a8b1976b957a2e857084ece0f6dcb9d4b4b4404a5": {
 		functionName: "setUserRole_createServerFn_handler",
-		importer: () => import("./account.functions-BOj2oPQG.mjs")
+		importer: () => import("./account.functions-C27XiQi2.mjs")
+	},
+	"c34ef57fe0816f00014163a5c2d5d1fb4d515429db053de2f5d281ea2feab91b": {
+		functionName: "getNotice_createServerFn_handler",
+		importer: () => import("./notice.functions-Bpo0Lia8.mjs")
 	},
 	"cbb4d647df30a87cb43d21f1feb6e31cc5a8860d1dc2d9cf5cd1dcb2a4b87ab8": {
 		functionName: "saveProfile_createServerFn_handler",
-		importer: () => import("./account.functions-BOj2oPQG.mjs")
+		importer: () => import("./account.functions-C27XiQi2.mjs")
 	},
 	"dad9004722f130a840ee8adcb52a5f790c3eb7e4c20db5172a250489cf0a2ee1": {
 		functionName: "listUsers_createServerFn_handler",
-		importer: () => import("./account.functions-BOj2oPQG.mjs")
+		importer: () => import("./account.functions-C27XiQi2.mjs")
 	},
 	"e66f73a74d68baccf42069e863c8667757405cc797050024dfe3263ca4ebc80c": {
 		functionName: "searchImdb_createServerFn_handler",
@@ -612,7 +624,7 @@ var manifest = {
 	},
 	"edcc5c67e32dd80b5a672827960f76f34ee1f3ab2a02e52318586c0e921d5480": {
 		functionName: "askPasswordReset_createServerFn_handler",
-		importer: () => import("./account.functions-BOj2oPQG.mjs")
+		importer: () => import("./account.functions-C27XiQi2.mjs")
 	}
 };
 async function getServerFnById(id, access) {
@@ -2099,7 +2111,7 @@ var getBaseManifest = getProdBaseManifest;
 var createEarlyHintsForRequest = createEarlyHintsCollector;
 async function loadEntries() {
 	const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-		import("./router-DBIVqBQ7.mjs").then((n) => n.t),
+		import("./router-BO6YAElv.mjs").then((n) => n.t),
 		import("./start-COmmreO7.mjs"),
 		import("./empty-plugin-adapters-CeyhLWeJ.mjs")
 	]);

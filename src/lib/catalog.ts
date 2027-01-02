@@ -63,7 +63,7 @@ export const SEED: SeedTitle[] = [
   { id: "tt1645170", name: "The Dictator", shelf: "movies", year: "2012", rating: 6.4, badge: null, kind: "movie" },
   { id: "tt2239822", name: "Valerian and the City of a Thousand Planets", shelf: "movies", year: "2017", rating: 6.4, badge: null, kind: "movie" },
   { id: "tt0255798", name: "The Animal", shelf: "movies", year: "2001", rating: 4.9, badge: null, kind: "movie" },
-  { id: "tt14205554", name: "K-pop Demon Hunters", shelf: "movies", year: "2025", rating: null, badge: "new", kind: "movie" },
+  { id: "tt14205554", name: "K-pop Demon Hunters", shelf: "movies", year: "2025", rating: 7.4, badge: null, kind: "movie" },
   { id: "tt2056785", name: "Wildwood", shelf: "movies", year: "2026", rating: null, badge: "soon", kind: "movie" },
   { id: "tt34890576", name: "Clayface", shelf: "movies", year: "2026", rating: null, badge: "soon", kind: "movie" },
   { id: "tt32295571", name: "Samebrain", shelf: "movies", year: "", rating: null, badge: "new", kind: "movie" },
@@ -97,7 +97,7 @@ export const SEED: SeedTitle[] = [
   { id: "tt0118375", name: "King of the Hill", shelf: "cartoons", year: "1997–", rating: 7.5, badge: null, kind: "series" },
   { id: "tt0397306", name: "American Dad!", shelf: "cartoons", year: "2005–", rating: 7.4, badge: null, kind: "series" },
   { id: "tt5363918", name: "Disenchantment", shelf: "cartoons", year: "2018–2023", rating: 7.2, badge: null, kind: "series" },
-  { id: "tt37692332", name: "President Curtis", shelf: "cartoons", year: "2026–", rating: null, badge: "limited", kind: "series" },
+  { id: "tt37692332", name: "President Curtis", shelf: "cartoons", year: "2026–", rating: 7.1, badge: null, kind: "series" },
 ];
 
 const SEED_ORDER = new Map(SEED.map((title, index) => [title.id, index]));

@@ -13,12 +13,14 @@ export function SourcesPanel({
   onUpdate,
   onDuplicate,
   onRemove,
+  check = true,
 }: {
   sources: SourceLink[];
   onAdd: (label: string, url: string) => void;
   onUpdate: (id: string, label: string, url: string) => void;
   onDuplicate: (id: string) => void;
   onRemove: (id: string) => void;
+  check?: boolean;
 }) {
   const [label, setLabel] = useState("");
   const [url, setUrl] = useState("");
@@ -33,6 +35,7 @@ export function SourcesPanel({
   const signature = sources.map((item) => item.url).join("\n");
 
   useEffect(() => {
+    if (!check) return;
     let cancel = false;
     const urls = sources.map((item) => item.url);
     if (!urls.length) return;
@@ -52,7 +55,7 @@ export function SourcesPanel({
     return () => {
       cancel = true;
     };
-  }, [signature]);
+  }, [signature, check]);
 
   function add(event: FormEvent) {
     event.preventDefault();

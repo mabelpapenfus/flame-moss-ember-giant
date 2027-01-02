@@ -95,10 +95,10 @@ test("preview: a sign-out that never settles clears and redirects once the wait 
   assert.deepEqual(h.order, ["clear", "redirect"]);
 });
 
-test("preview: no bearer means nothing to invalidate, so no request is made", async () => {
+test("preview: a cookie session is still invalidated when there is no bearer", async () => {
   const h = preview({ hasBearer: false });
   await h.run();
-  assert.equal(h.requests, 0);
+  assert.equal(h.requests, 1);
   assert.deepEqual(h.order, ["clear", "redirect"]);
 });
 
@@ -215,17 +215,18 @@ test("pre-sign-in: a failed clear never blocks sign-in", async () => {
   await preSignIn(true, { requestSignOut: rejects, timeoutMs: TEST_TIMEOUT_MS }).done;
 });
 
-test("pre-sign-in: the preview skips the request when there is no bearer", async () => {
+test("pre-sign-in: the preview still clears a cookie session when there is no bearer", async () => {
   let requests = 0;
   const h = preSignIn(true, {
     hasBearer: false,
+    timeoutMs: TEST_TIMEOUT_MS,
     requestSignOut: () => {
       requests += 1;
-      return hangs();
+      return Promise.resolve();
     },
   });
   await h.done;
-  assert.equal(requests, 0);
+  assert.equal(requests, 1);
   assert.equal(h.cleared, 1);
 });
 

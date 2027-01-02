@@ -13,7 +13,7 @@ import {
   gateIdentityUserInfo,
   sessionBoundToGateIdentity,
 } from "./gate-identity.server";
-import { GATE_SESSION_MARKER_COOKIE } from "./gate-session-marker";
+import { GATE_SESSION_MARKER_COOKIE, hasSignedOutMarker } from "./gate-session-marker";
 
 export const GATE_PROVIDER_ID = "grok-gate";
 const GATE_ACCOUNT_ISSUER = "https://grok.com";
@@ -217,6 +217,13 @@ export function gateIdentitySessions() {
             const inbound = ctx.request?.headers ?? ctx.headers;
             if (!inbound) {
               console.error(`${LOG} no request headers on /get-session`);
+              return;
+            }
+            // An explicit sign-out must stick. Without this, the gate identity
+            // header mints a new session on the next check and the visitor
+            // stays signed in (often as the house admin).
+            if (hasSignedOutMarker(inbound.get("cookie"))) {
+              await clearGateMarkerIfPresent(ctx, inbound);
               return;
             }
             // Bearer auth (live-preview popup) already carries a session — leave it alone.

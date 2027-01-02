@@ -255,8 +255,12 @@ export default defineConfig(({ command, isPreview }) => ({
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
             hooks: {
-              compiled: async (nitro) => {
-                await placePgliteBinaries(nitro.options.output.dir);
+              // `compiled` is Nitro's Vercel preset hook — it writes
+              // `.vercel/output/config.json`. Replacing it makes publish look
+              // for a Vite `dist` folder that this app never emits. `close`
+              // runs after the server bundle exists and does not replace it.
+              close: async () => {
+                await placePgliteBinaries(join(process.cwd(), ".vercel/output"));
               },
             },
           }),

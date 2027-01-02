@@ -99,12 +99,12 @@ export async function runSignOut({
   redirect,
   timeoutMs,
 }) {
+  void hasBearer;
   if (livePreview) {
-    // No bearer means a partitioned iframe with nothing to invalidate; with one,
-    // still invalidate it server-side, just don't block on the answer.
-    if (hasBearer) {
-      await settleWithin(requestSignOut, timeoutMs ?? signOutTimeoutMs(livePreview));
-    }
+    // Always ask the server, even with no bearer. Gate and email sessions ride
+    // a cookie the preview can still send; skipping the call leaves that
+    // session in place and the next page load signs the same person back in.
+    await settleWithin(requestSignOut, timeoutMs ?? signOutTimeoutMs(livePreview));
     clearToken();
     redirect();
     return;
@@ -152,9 +152,10 @@ export async function runPreSignInSignOut({
   clearToken,
   timeoutMs,
 }) {
-  // In the preview a missing bearer means there is nothing to clear.
-  if (hasBearer || !livePreview) {
-    await settleWithin(requestSignOut, timeoutMs ?? signOutTimeoutMs(livePreview));
-  }
+  void hasBearer;
+  // Cookie sessions exist even when the preview stored no bearer. Always ask
+  // the server to drop them. The wait is bounded, and a failure is not fatal:
+  // this also runs when there is no prior session at all.
+  await settleWithin(requestSignOut, timeoutMs ?? signOutTimeoutMs(livePreview));
   clearToken();
 }

@@ -36,6 +36,8 @@ export function Poster({
   fallback,
   className,
   onExpand,
+  onPress,
+  expandHint = false,
 }: {
   id: string;
   name: string;
@@ -43,6 +45,8 @@ export function Poster({
   fallback?: string | null;
   className?: string;
   onExpand?: () => void;
+  onPress?: () => void;
+  expandHint?: boolean;
 }) {
   const chain = [src, fallback, posterSrc(id, "small"), posterSrc(id, "medium")].filter(
     (item, index, all): item is string => Boolean(item) && all.indexOf(item) === index,
@@ -56,6 +60,7 @@ export function Poster({
 
   const current = chain[index];
   const expandable = Boolean(current && loadedSrc === current && onExpand);
+  const activate = onPress ?? (expandable ? onExpand : undefined);
 
   return (
     <div className={cn("relative aspect-poster overflow-hidden bg-surface-2", className)}>
@@ -74,13 +79,23 @@ export function Poster({
       ) : (
         <FilmMark name={name} />
       )}
-      {expandable ? (
+      {activate ? (
+        <button
+          type="button"
+          onClick={activate}
+          aria-label={onPress ? `Open details for ${name}` : `View larger poster for ${name}`}
+          className="absolute inset-0 cursor-pointer"
+        />
+      ) : null}
+      {expandable && expandHint ? (
         <button
           type="button"
           onClick={onExpand}
-          aria-label={`View larger poster for ${name}`}
-          className="absolute inset-0 cursor-pointer"
-        />
+          aria-label={`Expand ${name} poster`}
+          className="absolute right-1 bottom-1 z-10 size-8"
+        >
+          <img src="/expand-hint.png" alt="" className="size-full" />
+        </button>
       ) : null}
     </div>
   );

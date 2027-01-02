@@ -10,6 +10,7 @@ export type AccountView = {
   role: "admin" | "member";
   hasPassword: boolean;
   gate: boolean;
+  xHandle: string | null;
 };
 
 export type ManagedUser = {
@@ -25,13 +26,17 @@ function cleanImage(value: unknown): string | null {
   if (value == null || value === "") return null;
   if (typeof value !== "string") throw new Error("That picture isn't usable.");
   const image = value.trim();
-  if (image.length > 48_000) throw new Error("That picture is too large.");
+  const gif = image.startsWith("data:image/gif");
+  if (gif ? image.length > 1_600_000 : image.length > 900_000) {
+    throw new Error(gif ? "That gif is too large. Try one under about 1 MB." : "That picture is too large.");
+  }
   const ok =
     image.startsWith("https://") ||
     image.startsWith("data:image/jpeg") ||
     image.startsWith("data:image/png") ||
-    image.startsWith("data:image/webp");
-  if (!ok) throw new Error("Use a photo, or leave the picture blank.");
+    image.startsWith("data:image/webp") ||
+    gif;
+  if (!ok) throw new Error("Use a photo or a gif, or leave the picture blank.");
   return image;
 }
 

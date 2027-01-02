@@ -7,9 +7,9 @@
       "status": 200,
       "title": "House Lights",
       "hasCanvas": false,
-      "bodyTextLen": 161,
-      "bodyTextHash": "624fc9a85ab7f69b3f6a0d9aabb954985ecbfe05b30883fd3986b8a87dfa6f74",
-      "bodyTextPrefix": "HOUSE LIGHTS Sign in Google, X, or an email and password. Contin",
+      "bodyTextLen": 0,
+      "bodyTextHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTextPrefix": "",
       "horizontalOverflow": false,
       "consoleErrors": [],
       "pageErrors": [],
@@ -21,8 +21,8 @@
       "status": 200,
       "title": "House Lights",
       "hasCanvas": false,
-      "bodyTextLen": 161,
-      "bodyTextHash": "624fc9a85ab7f69b3f6a0d9aabb954985ecbfe05b30883fd3986b8a87dfa6f74",
+      "bodyTextLen": 166,
+      "bodyTextHash": "17b92a5d9d4931593ebe7f0142c3c0bfec7718010b2c44e9152f977b6a05b54b",
       "bodyTextPrefix": "HOUSE LIGHTS Sign in Google, X, or an email and password. Contin",
       "horizontalOverflow": false,
       "consoleErrors": [],
@@ -33,6 +33,9 @@
   "brandWarnings": [],
   "authWarnings": [],
   "verdictFile": "/workspace/screenshots/app-builder-built.json",
-  "divergesFromBaseline": false,
-  "baselineReasons": []
+  "divergesFromBaseline": true,
+  "baselineReasons": [
+    "desktop: body text collapsed (18 -> 0 chars)",
+    "mobile: body text changed (18 -> 166 chars, hash mismatch)"
+  ]
 }

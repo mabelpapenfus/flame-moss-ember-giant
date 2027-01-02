@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { authClient, authEnabled } from "./client";
+import { hasSignedOutMarker } from "./gate-session-marker";
 
 /** Normalized user shape used across the app, auth on or off. */
 export type AppUser = {
@@ -83,4 +84,28 @@ function useSessionUserState(): CurrentUserState {
  */
 export function useCurrentUser(): AppUser | null {
   return useCurrentUserState().user;
+}
+
+const subscribeToNothing = () => () => {};
+const DOOR_WAIT_MS = 8000;
+
+/**
+ * Session check for the shelves and the sign-in page.
+ * An explicit sign-out sets a marker so we don't sit on "Checking the door…"
+ * and then bounce back into the account the gate just recreated.
+ * If the check itself never returns, stop waiting after a few seconds.
+ */
+export function useDoorCheck(): { user: AppUser | null; waiting: boolean; optedOut: boolean } {
+  const { user, isPending } = useCurrentUserState();
+  const optedOut = useSyncExternalStore(subscribeToNothing, hasSignedOutMarker, () => false);
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (!isPending) {
+      setGaveUp(false);
+      return;
+    }
+    const id = window.setTimeout(() => setGaveUp(true), DOOR_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [isPending]);
+  return { user, waiting: isPending && !gaveUp, optedOut };
 }

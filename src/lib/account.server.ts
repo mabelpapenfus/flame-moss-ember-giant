@@ -10,6 +10,38 @@ async function sqlClient() {
 }
 
 const INLINE_IMAGE_LIMIT = 480;
+const X_EMAIL = /^(\d{4,})@users\.x\.noreply\.grok\.me$/i;
+
+function xIdFromEmail(email: string): string | null {
+  return X_EMAIL.exec(email.trim())?.[1] ?? null;
+}
+
+function isXPlaceholder(name: string, email: string, xId: string): boolean {
+  const trimmed = name.trim();
+  if (!trimmed) return true;
+  if (trimmed.toLowerCase() === email.trim().toLowerCase()) return true;
+  if (trimmed === xId) return true;
+  return X_EMAIL.test(trimmed);
+}
+
+async function lookupXHandle(id: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch(`https://api.fxtwitter.com/2/profile/id:${id}`, {
+      signal: controller.signal,
+      headers: { accept: "application/json" },
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { user?: { screen_name?: string } };
+    const handle = body.user?.screen_name?.trim().replace(/^@/, "") ?? "";
+    return /^[A-Za-z0-9_]{1,15}$/.test(handle) ? handle : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export async function releaseSessionImages() {
   const sql = await sqlClient();
@@ -72,8 +104,9 @@ export async function readAccount(userId: string): Promise<AccountView> {
     avatar: string | null;
     bio: string;
     role: string;
+    x_handle: string | null;
   }>`
-    select u.id, u.name, u.email, u.image, p.avatar, p.bio, p.role
+    select u.id, u.name, u.email, u.image, p.avatar, p.bio, p.role, p.x_handle
     from "user" u
     join profile p on p.user_id = u.id
     where u.id = ${userId}
@@ -86,15 +119,31 @@ export async function readAccount(userId: string): Promise<AccountView> {
   const ids = providers.map((item) => item.provider_id);
   const remote =
     row.image && row.image.startsWith("https://") && row.image.length <= INLINE_IMAGE_LIMIT ? row.image : null;
+  let name = row.name;
+  let xHandle = row.x_handle;
+  const xId = xIdFromEmail(row.email);
+  if (xId) {
+    if (!xHandle) {
+      xHandle = await lookupXHandle(xId);
+      if (xHandle) {
+        await sql`update profile set x_handle = ${xHandle} where user_id = ${userId}`;
+      }
+    }
+    if (xHandle && isXPlaceholder(name, row.email, xId)) {
+      name = `@${xHandle}`;
+      await sql`update "user" set name = ${name}, "updatedAt" = ${new Date()} where id = ${userId}`;
+    }
+  }
   return {
     id: row.id,
-    name: row.name,
+    name,
     email: row.email,
     image: row.avatar || remote,
     bio: row.bio,
     role: asRole(row.role),
     hasPassword: ids.includes("credential"),
     gate: ids.includes("grok-gate"),
+    xHandle,
   };
 }
 

@@ -89,7 +89,7 @@ export function parseShelf(value: unknown): ShelfState {
   const stars: Record<string, number> = {};
   if (parsed.stars && typeof parsed.stars === "object") {
     for (const [id, entry] of Object.entries(parsed.stars)) {
-      if (typeof entry === "number" && entry >= 1 && entry <= 5) stars[id] = Math.round(entry);
+      if (typeof entry === "number" && entry >= 0.5 && entry <= 5) stars[id] = Math.round(entry * 2) / 2;
     }
   }
   const sources = Array.isArray(parsed.sources)

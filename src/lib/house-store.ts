@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { SEED, type SeedTitle } from "@/lib/catalog";
+import { DEMO } from "@/lib/demo-catalog";
 import { loadShelf, saveShelf } from "@/lib/house.functions";
 import { parseShelf, shelfHasMarks, STARTER_SOURCES, type CustomTitle, type ShelfState, type SourceLink, type Status, type ViewMode } from "@/lib/shelf-state";
 
@@ -43,6 +44,12 @@ export function statusLabel(status: Status): string {
   return "Seen";
 }
 
+function catalogOf(demo: boolean, library: "house" | "own"): SeedTitle[] {
+  if (demo) return DEMO;
+  if (library === "house") return SEED;
+  return [];
+}
+
 function rememberedShelf(): ShelfState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -54,13 +61,21 @@ function rememberedShelf(): ShelfState | null {
   }
 }
 
-export function useHouse() {
+export function useHouse(options?: { demo?: boolean }) {
+  const demo = options?.demo === true;
   const [data, setData] = useState<Persisted>(EMPTY);
   const [library, setLibrary] = useState<"house" | "own">("own");
   const [ready, setReady] = useState(false);
   const [canSave, setCanSave] = useState(false);
 
   useEffect(() => {
+    if (demo) {
+      setLibrary("house");
+      setData(withSources(EMPTY));
+      setCanSave(false);
+      setReady(true);
+      return;
+    }
     let cancel = false;
     (async () => {
       try {
@@ -88,7 +103,7 @@ export function useHouse() {
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [demo]);
 
   useEffect(() => {
     if (!ready || !canSave) return;
@@ -99,12 +114,17 @@ export function useHouse() {
   }, [data, ready, canSave]);
 
   const titles = useMemo<HouseTitle[]>(() => {
-    const seedIds = new Set(SEED.map((item) => item.id));
+    const catalog = catalogOf(demo, library);
+    const catalogIds = new Set(catalog.map((item) => item.id));
     const removed = new Set(data.removed);
-    const custom = data.custom.filter((item) => !removed.has(item.id) && (library === "own" || !seedIds.has(item.id)));
-    const seed = library === "house" ? SEED.filter((item) => !removed.has(item.id)) : [];
-    return [...seed, ...custom];
-  }, [data.custom, data.removed, library]);
+    const custom = data.custom.filter((item) => {
+      if (removed.has(item.id)) return false;
+      // A member's own shelf can hold a title the house catalog also has.
+      if (!demo && library === "own") return true;
+      return !catalogIds.has(item.id);
+    });
+    return [...catalog.filter((item) => !removed.has(item.id)), ...custom];
+  }, [demo, data.custom, data.removed, library]);
 
   const counts = useMemo(() => {
     const tally = { queue: 0, watching: 0, seen: 0 };
@@ -148,7 +168,8 @@ export function useHouse() {
     setStars(id: string, value: number) {
       setData((current) => {
         const stars = { ...current.stars };
-        if (value >= 1 && value <= 5) stars[id] = Math.round(value);
+        const stepped = Math.round(value * 2) / 2;
+        if (stepped >= 0.5 && stepped <= 5) stars[id] = stepped;
         else delete stars[id];
         return { ...current, stars };
       });
@@ -168,8 +189,8 @@ export function useHouse() {
     addCustom(title: Omit<CustomTitle, "custom">) {
       setData((current) => {
         const removed = current.removed.filter((id) => id !== title.id);
-        const blockedBySeed = library === "house" && SEED.some((item) => item.id === title.id);
-        if (current.custom.some((item) => item.id === title.id) || blockedBySeed) {
+        const blockedByCatalog = catalogOf(demo, library).some((item) => item.id === title.id);
+        if (current.custom.some((item) => item.id === title.id) || blockedByCatalog) {
           return { ...current, removed };
         }
         return { ...current, removed, custom: [...current.custom, { ...title, custom: true }] };

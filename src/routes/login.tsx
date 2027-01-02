@@ -2,24 +2,33 @@ import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-ro
 import { useEffect, useState, type FormEvent } from "react";
 import { askPasswordReset, bootstrapHouse } from "@/lib/account.functions";
 import { GROK_PROVIDERS, authClient, signIn } from "@/lib/auth/client";
-import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { useDoorCheck } from "@/lib/auth/use-current-user";
+import { markSignedOut } from "@/lib/auth/gate-session-marker";
 
 const BEARER_KEY = "grok-auth.bearer-token";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>) =>
-    search.switch === true || search.switch === "true" || search.switch === "1" || search.switch === 1
-      ? { switch: true as const }
-      : {},
+  validateSearch: (search: Record<string, unknown>) => {
+    const on = (value: unknown) => value === true || value === "true" || value === "1" || value === 1;
+    return {
+      ...(on(search.switch) ? { switch: true as const } : {}),
+      ...(on(search.out) ? { out: true as const } : {}),
+    };
+  },
   component: LoginPage,
 });
 
 function LoginPage() {
-  const switching = Route.useSearch().switch === true;
-  const { user, isPending } = useCurrentUserState();
-  if (isPending) return <p className="grid min-h-screen place-items-center text-muted">Checking the door…</p>;
-  if (user && !switching) return <RedirectHome />;
-  return <LoginForm switching={switching} />;
+  const { switch: switching, out } = Route.useSearch();
+  const { user, waiting, optedOut } = useDoorCheck();
+  const leaving = Boolean(out || optedOut);
+  if (waiting) {
+    return (
+      <p className="grid min-h-screen place-items-center text-muted">{leaving ? "Logging out…" : "Checking the door…"}</p>
+    );
+  }
+  if (user && !switching && !optedOut) return <RedirectHome />;
+  return <LoginForm switching={Boolean(switching)} />;
 }
 
 function RedirectHome() {
@@ -61,6 +70,7 @@ function LoginForm({ switching }: { switching: boolean }) {
       }
       if (mode === "up") {
         forgetBearer();
+        markSignedOut();
         const { data, error: signUpError } = await authClient.signUp.email({
           name: name.trim() || email.split("@")[0] || "Guest",
           email: email.trim(),
@@ -74,6 +84,7 @@ function LoginForm({ switching }: { switching: boolean }) {
         rememberBearer(data);
       } else {
         forgetBearer();
+        markSignedOut();
         const { data, error: signInError } = await authClient.signIn.email({
           email: email.trim(),
           password,
@@ -188,6 +199,9 @@ function LoginForm({ switching }: { switching: boolean }) {
               <button type="button" onClick={() => setMode("forgot")} className="min-h-11 text-left text-muted">
                 Forgot password
               </button>
+              <Link to="/demo" className="inline-flex min-h-11 items-center text-pink">
+                Demo
+              </Link>
             </>
           ) : (
             <button type="button" onClick={() => setMode("in")} className="min-h-11 text-left text-violet">
